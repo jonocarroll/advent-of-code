@@ -99,19 +99,30 @@
 #' f01a(example_data_01())
 #' f01b()
 f01a <- function(x) {
-  prod(as.integer(names(tail(sort(table(x)), 3))))
+  x |>
+    table() |>
+    sort() |>
+    tail(3) |>
+    names() |>
+    as.integer() |>
+    prod()
 }
 
 
 #' @rdname day01
 #' @export
 f01b <- function(x) {
-  prod(as.integer(names(head(sort(table(x)), 3))))
+  x |>
+    table() |>
+    sort() |>
+    head(3) |>
+    names() |>
+    as.integer() |>
+    prod()
 }
 
 
-f01_helper <- function(x) {
-}
+f01_helper <- function(x) {}
 
 
 #' @param example Which example data to use (by position or name). Defaults to
