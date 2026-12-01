@@ -1,2 +1,2 @@
-options(aoc.year = 2024)
-options(aoc.package = "adventofcode2025")
+options(aoc.year = 2026)
+options(aoc.package = "adventofcode2026")
