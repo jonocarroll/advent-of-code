@@ -6,6 +6,10 @@
 2023/R/R.Rproj
 2024/R/R.Rproj
 2025/R/aoc2025.Rproj
+2026/R/aoc2025.Rproj
+.aoccookie
+**/*.Rproj
 debug/
 target/
 **/*.rs.bk
+*~
