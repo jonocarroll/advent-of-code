@@ -13,3 +13,5 @@ debug/
 target/
 **/*.rs.bk
 *~
+**/dist-newstyle/**
+**/.vscode/**
