@@ -3,8 +3,8 @@
 aoc_solutions <- list(
   day01a = 114404778,
   day01b = 301848182,
-  day02a = NA,
-  day02b = NA,
+  day02a = 3701,
+  day02b = 6091,
   day03a = NA,
   day03b = NA,
   day04a = NA,
