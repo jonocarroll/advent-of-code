@@ -154,23 +154,17 @@ f02a <- function(x) {
 #' @export
 f02b <- function(x) {
   waypoints <- c("r", "o", "y", "g", "b", "v")
-  pos <- 1
-  dist <- 0
-  moves <- strsplit(x, "")[[1]]
-  rem <- table(moves)[waypoints]
-  avail <- rem[!is.na(rem)]
-  for (inst in seq_along(moves)) {
-    avail <- avail[avail > 0]
-    opts <- match(names(avail), waypoints) - pos
-    opts[opts <= 0] <- opts[opts <= 0] + 6
-    nextmove <- names(avail)[which.max(opts)]
-    avail[nextmove] <- avail[nextmove] - 1
-    pos <- match(nextmove, waypoints)
-    dist <- dist + max(opts)
-  }
-  dist
-}
+  rem <- table(strsplit(x, "")[[1]])[waypoints]
+  avail <- rem[!is.na(rem) & rem > 0]
 
+  idx <- match(names(avail), waypoints)
+  idx[idx == 1] <- 7 # make "r" come first in decreasing sort
+  path <- c(1, sort(idx, decreasing = TRUE))
+
+  d <- diff(path) %% 6
+  d <- ifelse(d == 0, 6, d)
+  sum(d) + 6 * sum(avail - 1)
+}
 
 f02_helper <- function(x) {}
 
