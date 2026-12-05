@@ -108,10 +108,27 @@
 #' the sum of every number reachable in at most three button presses?*
 #'
 #' **Part Two**
+#' Sometimes, when their code is
+#' [compiling](https://xkcd.com/303/){target="_blank"}, the Elves have time
+#' for *more* than three button presses. They\'d like to know *every*
+#' number they can make using the buttons on the fancy microwave.
 #'
-#' *(Use have to manually add this yourself.)*
+#' Of course, even fancy microwaves have limits, regardless of what the
+#' fancy salespeople want you to believe. In this case, the fancy
+#' microwave\'s screen can only display *at most four digits*. As a safety
+#' feature, if a button would cause the value displayed by the screen to
+#' exceed four digits, that button instead *does nothing*.
 #'
-#' *(Try using `convert_clipboard_html_to_roxygen_md()`)*
+#' So, if the displayed value were `4096`, pushing `[*2]` would change the
+#' value to `8192`. However, pushing `[*2]` while the screen shows `8192`
+#' would have no effect, leaving the displayed value as `8192`.
+#'
+#' Consider the above example again. Starting from `0`, you could obtain
+#' many different numbers with *any number of button presses*. The sum of
+#' every distinct number you could obtain is *`35332647`*.
+#'
+#' *What is the sum of every number reachable in any number of button
+#' presses?*
 #'
 #' @param x some data
 #' @return For Part One, `f05a(x)` returns .... For Part Two,
@@ -184,34 +201,32 @@ doit <- function(x) {
   ans
 }
 
-doit2 <- function(x) {
-  ans <- "0"
-  for (op in seq_along(x)) {
-    if (ans == "0") {
-      if (x[[op]][1] == "concat") {
-        ans <- as.character(x[[op]][2])
-        next
-      } else if (x[[op]][1] == "del") {
-        ans <- "0"
-        next
-      }
-    } else if (nchar(ans) == 1 && x[[op]][1] == "del") {
-      ans <- "0"
-      next
-    }
-    if (x[[op]][1] == "mult") {
-      ans <- as.character(as.integer(ans) * as.integer(x[[op]][2]))
-    } else if (x[[op]][1] == "concat") {
-      ans <- paste0(ans, x[[op]][2])
-    } else if (x[[op]][1] == "div") {
-      ans <- as.character(floor(as.integer(ans) / (as.integer(x[[op]][2]))))
+doit2 <- function(x, ans) {
+  op <- 1
+  if (ans == "0") {
+    if (x[[op]][1] == "concat") {
+      ans <- as.character(x[[op]][2])
+      return(ans)
     } else if (x[[op]][1] == "del") {
-      ans <- substr(ans, 1, nchar(ans) - 1)
-    } else if (x[[op]][1] == "oct") {
-      ans <- as.character(as.octmode(as.integer(ans)))
-    } else if (x[[op]][1] == "rep") {
-      ans <- gsub(x[[op]][2], x[[op]][3], ans)
+      ans <- "0"
+      return(ans)
     }
+  } else if (nchar(ans) == 1 && x[[op]][1] == "del") {
+    ans <- "0"
+    return(ans)
+  }
+  if (x[[op]][1] == "mult") {
+    ans <- as.character(as.integer(ans) * as.integer(x[[op]][2]))
+  } else if (x[[op]][1] == "concat") {
+    ans <- paste0(ans, x[[op]][2])
+  } else if (x[[op]][1] == "div") {
+    ans <- as.character(floor(as.integer(ans) / (as.integer(x[[op]][2]))))
+  } else if (x[[op]][1] == "del") {
+    ans <- substr(ans, 1, nchar(ans) - 1)
+  } else if (x[[op]][1] == "oct") {
+    ans <- as.character(as.octmode(as.integer(ans)))
+  } else if (x[[op]][1] == "rep") {
+    ans <- gsub(x[[op]][2], x[[op]][3], ans)
   }
   ans
 }
@@ -237,7 +252,26 @@ classify <- function(x) {
 
 #' @rdname day05
 #' @export
-f05b <- function(x) {}
+f05b <- function(x) {
+  ops <- trimws(gsub("[", "", strsplit(x, "\\]")[[1]], fixed = TRUE))
+  newnums <- as.integer(presses(ops)) + 1L
+  possible <- vector(length = 10000)
+  possible[newnums] <- TRUE
+  done <- FALSE
+  prevlen <- sum(possible)
+  while (!done) {
+    for (v in as.character(which(possible) - 1)) {
+      for (o in sapply(unlist(ops), classify, simplify = FALSE)) {
+        newnums <- as.integer(doit2(list(o), v))
+        newnums <- newnums[newnums < 10000]
+        possible[newnums + 1] <- TRUE
+      }
+    }
+    done <- sum(possible) == prevlen
+    prevlen <- sum(possible)
+  }
+  sum(which(possible) - 1)
+}
 
 
 f05_helper <- function(x) {}
