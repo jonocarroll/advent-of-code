@@ -1,0 +1,3 @@
+Seed: nrjgmfpv
+Password start: 1492
+Password length: 16
